@@ -1,0 +1,67 @@
+-- Database: db_presensi_kelas
+-- Data di bawah ini adalah data contoh (dummy), bukan data pribadi.
+
+CREATE DATABASE IF NOT EXISTS db_presensi_kelas
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE db_presensi_kelas;
+
+DROP TABLE IF EXISTS presensi;
+DROP TABLE IF EXISTS siswa;
+DROP TABLE IF EXISTS kelas;
+
+CREATE TABLE kelas (
+  id_kelas     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nama_kelas   VARCHAR(50)  NOT NULL,
+  wali_kelas   VARCHAR(100) NOT NULL,
+  tahun_ajaran VARCHAR(9)   NOT NULL,
+  PRIMARY KEY (id_kelas)
+) ENGINE=InnoDB;
+
+CREATE TABLE siswa (
+  id_siswa       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nis            VARCHAR(20)  NOT NULL,
+  nama_siswa     VARCHAR(100) NOT NULL,
+  jenis_kelamin  ENUM('L','P') NOT NULL,
+  id_kelas       INT UNSIGNED NOT NULL,
+  PRIMARY KEY (id_siswa),
+  UNIQUE KEY uq_nis (nis),
+  CONSTRAINT fk_siswa_kelas FOREIGN KEY (id_kelas)
+    REFERENCES kelas (id_kelas) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE presensi (
+  id_presensi INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_siswa    INT UNSIGNED NOT NULL,
+  tanggal     DATE NOT NULL,
+  status      ENUM('Hadir','Izin','Sakit','Alpa') NOT NULL DEFAULT 'Hadir',
+  keterangan  VARCHAR(255) NULL,
+  PRIMARY KEY (id_presensi),
+  UNIQUE KEY uq_siswa_tanggal (id_siswa, tanggal),
+  CONSTRAINT fk_presensi_siswa FOREIGN KEY (id_siswa)
+    REFERENCES siswa (id_siswa) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+INSERT INTO kelas (nama_kelas, wali_kelas, tahun_ajaran) VALUES
+('X IPA 1',  'Bu Ratna Wulandari',  '2026/2027'),
+('X IPS 2',  'Pak Hendra Saputra',  '2026/2027'),
+('XI TKJ 1', 'Bu Dewi Lestari',     '2026/2027');
+
+INSERT INTO siswa (nis, nama_siswa, jenis_kelamin, id_kelas) VALUES
+('26001', 'Ahmad Fauzi',      'L', 1),
+('26002', 'Siti Rahmawati',   'P', 1),
+('26003', 'Budi Santoso',     'L', 1),
+('26004', 'Dina Maharani',    'P', 2),
+('26005', 'Eko Prasetyo',     'L', 2),
+('26006', 'Fitri Handayani',  'P', 3),
+('26007', 'Galih Permana',    'L', 3),
+('26008', 'Hana Safitri',     'P', 3);
+
+INSERT INTO presensi (id_siswa, tanggal, status, keterangan) VALUES
+(1, '2026-12-14', 'Hadir', NULL),
+(2, '2026-12-14', 'Sakit', 'Demam, ada surat dokter'),
+(3, '2026-12-14', 'Hadir', NULL),
+(4, '2026-12-14', 'Izin',  'Acara keluarga'),
+(5, '2026-12-14', 'Alpa',  NULL),
+(6, '2026-12-14', 'Hadir', NULL),
+(7, '2026-12-14', 'Hadir', NULL),
+(8, '2026-12-14', 'Hadir', NULL);
